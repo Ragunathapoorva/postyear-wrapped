@@ -15,23 +15,23 @@
 
 
 
-<img width="1080" height="1350" alt="02-reach" src="https://github.com/user-attachments/assets/7465c46b-017d-4af2-85a2-7eb51feb37dc" />
-<img width="1080" height="1350" alt="01-cover" src="https://github.com/user-attachments/assets/2f3eacdd-fe9e-4eb0-ac4e-d331beb26238" />
+<img width="1080" height="887" alt="02-reach" src="https://github.com/user-attachments/assets/7465c46b-017d-4af2-85a2-7eb51feb37dc" />
+<img width="1080" height="887" alt="01-cover" src="https://github.com/user-attachments/assets/2f3eacdd-fe9e-4eb0-ac4e-d331beb26238" />
 
-<img width="1080" height="1350" alt="12-summary" src="https://github.com/user-attachments/assets/fb939f8c-bb15-4a6d-9b61-e20417e83389" />
+<img width="1080" height="887" alt="12-summary" src="https://github.com/user-attachments/assets/fb939f8c-bb15-4a6d-9b61-e20417e83389" />
 
-<img width="1080" height="1350" alt="01-cover" src="https://github.com/user-attachments/assets/60b38dd6-caea-4054-b579-aa62fe58f1c3" />
-<img width="1080" height="1350" alt="12-summary" src="https://github.com/user-attachments/assets/720623e8-65c4-4295-801e-e91deabf5fc3" />
-<img width="1080" height="1350" alt="01-cover" src="https://github.com/user-attachments/assets/886932ea-4c73-4a64-b104-66fa3b2a3db6" />
-<img width="1080" height="1350" alt="01-cover" src="https://github.com/user-attachments/assets/fc458e5b-1fd1-476f-975e-fe6269b29944" />
-<img width="1080" height="1350" alt="04-weekday" src="https://github.com/user-attachments/assets/d3a5aa39-77a1-439f-9bc8-1141928e96fd" />
-<img width="1080" height="1350" alt="11-badges" src="https://github.com/user-attachments/assets/f544b87c-0884-41a4-a689-f3683ba40c29" />
+<img width="1080" height="887" alt="01-cover" src="https://github.com/user-attachments/assets/60b38dd6-caea-4054-b579-aa62fe58f1c3" />
+<img width="1080" height="887" alt="12-summary" src="https://github.com/user-attachments/assets/720623e8-65c4-4295-801e-e91deabf5fc3" />
+<img width="1080" height="887" alt="01-cover" src="https://github.com/user-attachments/assets/886932ea-4c73-4a64-b104-66fa3b2a3db6" />
+<img width="1080" height="887" alt="01-cover" src="https://github.com/user-attachments/assets/fc458e5b-1fd1-476f-975e-fe6269b29944" />
+<img width="1080" height="887" alt="04-weekday" src="https://github.com/user-attachments/assets/d3a5aa39-77a1-439f-9bc8-1141928e96fd" />
+<img width="1080" height="832" alt="11-badges" src="https://github.com/user-attachments/assets/f544b87c-0884-41a4-a689-f3683ba40c29" />
 
-<img width="1080" height="1350" alt="12-summary" src="https://github.com/user-attachments/assets/95c13687-2108-4cd4-baf3-56304aacd8ca" />
-<img width="1080" height="1350" alt="11-badges" src="https://github.com/user-attachments/assets/0f382099-2104-4ffb-86c9-e4e081f1592e" />
-<img width="1080" height="1350" alt="12-summary" src="https://github.com/user-attachments/assets/e9c4360b-6f54-4cae-8c8f-98c3acd5c147" />
-<img width="1080" height="1350" alt="03-month" src="https://github.com/user-attachments/assets/7eccd1f2-babd-464c-9ada-1c5476dff5f9" />
-<img width="1080" height="1350" alt="12-summary" src="https://github.com/user-attachments/assets/b5bb23ac-6a79-4f79-9ad4-1cfb6275e5df" />
+<img width="1080" height="887" alt="12-summary" src="https://github.com/user-attachments/assets/95c13687-2108-4cd4-baf3-56304aacd8ca" />
+<img width="1080" height="887" alt="11-badges" src="https://github.com/user-attachments/assets/0f382099-2104-4ffb-86c9-e4e081f1592e" />
+<img width="1080" height="887" alt="12-summary" src="https://github.com/user-attachments/assets/e9c4360b-6f54-4cae-8c8f-98c3acd5c147" />
+<img width="1080" height="887" alt="03-month" src="https://github.com/user-attachments/assets/7eccd1f2-babd-464c-9ada-1c5476dff5f9" />
+<img width="1080" height="877" alt="12-summary" src="https://github.com/user-attachments/assets/b5bb23ac-6a79-4f79-9ad4-1cfb6275e5df" />
 
 <img width="1080" height="1350" alt="11-badges" src="https://github.com/user-attachments/assets/b30f4c50-7b74-4abd-b0fc-4c120b9ff134" />
 <img width="1080" height="1350" alt="10-persona" src="https://github.com/user-attachments/assets/a9adcd0b-cf30-4086-90bf-b8d5406f99c2" />
