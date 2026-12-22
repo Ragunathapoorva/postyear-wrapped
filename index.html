@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PostYear: your LinkedIn year in cards</title>
+<meta name="description" content="Turn your LinkedIn analytics export into collectible year-in-review cards, badges, a carousel PDF and a video. No sign-in. Your file stays on your device.">
+<meta name="claude:search" content="Turn a LinkedIn analytics export into shareable year-in-review cards and badges. No sign-in; the file is read in the browser.">
+<meta property="og:title" content="PostYear: your LinkedIn year in cards">
+<meta property="og:description" content="Collectible cards from your own numbers. No sign-in.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--deep:#f4f2ff;--ink:#17104a;--soft:#564f86;--gold:#ffc53d;--pink:#ff5aac;--mint:#0f9d77;--brand:#2b17c9}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.3vw,52px);font-weight:900}
+h2{font-size:clamp(26px,3.8vw,40px);margin-bottom:12px}
+h3{font-size:18px}
+.wrap{max-width:1120px;margin:auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:12px}
+.logo{font-family:Unbounded,sans-serif;font-weight:900}
+nav a{color:var(--ink);text-decoration:none;margin-left:18px;font-weight:700;font-size:15px}
+button,.btn{font:800 15px Figtree,system-ui,sans-serif;border:2px solid var(--brand);background:var(--brand);color:#fff;border-radius:12px;padding:11px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.ghost{background:transparent;color:var(--brand);border-color:#2b17c955}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;grid-template-areas:'intro card' 'studio card';column-gap:48px;align-items:start;padding:28px 0 70px}
+.intro{grid-area:intro}.preview{grid-area:card;position:sticky;top:20px}
+.lead{margin:20px 0 24px;font-size:19px;color:var(--soft);max-width:46ch}
+.studio{grid-area:studio;margin-top:28px;background:var(--deep);border-radius:22px;padding:20px;display:grid;gap:14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--soft)}
+input[type=text],select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #17104a40;border-radius:10px;padding:9px 11px;width:100%}
+select option{color:#111}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:38px;height:38px;padding:0;border-radius:50%;border:3px solid transparent}
+.sw button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.15)}
+.check{display:flex;gap:8px;align-items:center;font-size:14px}
+.cardbox{perspective:1300px;width:min(430px,100%);margin:auto;aspect-ratio:4/5;cursor:grab;touch-action:pan-y}
+.tilt,.flip{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.flip{transition:transform .6s cubic-bezier(.3,.8,.2,1)}
+.flipped .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;overflow:hidden;box-shadow:0 24px 50px #2b17c933}
+.face canvas{width:100%;height:100%;display:block}
+.face.back{transform:rotateY(180deg);background:#140a45;color:#fff;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:14px;border:6px solid var(--gold)}
+.sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.28;background:linear-gradient(115deg,transparent 30%,#ff5aac 43%,#7df0c8 50%,#ffc53d 57%,transparent 70%);background-size:250% 250%;background-position:var(--x,30%) var(--y,30%)}
+.caption{text-align:center;color:var(--soft);font-size:14px;margin-top:14px}
+section{padding:60px 0}
+section.alt{background:var(--deep)}
+.muted{color:var(--soft);max-width:62ch}
+#drop{margin-top:22px;background:#fff;border:3px dashed #2b17c966;border-radius:24px;padding:46px 20px;text-align:center}
+#drop.over{background:#fff6da;border-color:var(--gold)}
+#msg,#cmsg{color:#b0261c;font-weight:700;min-height:1.5em;margin-top:10px}
+ol.how{margin:22px 0 0 20px;color:var(--soft);display:grid;gap:8px;max-width:70ch}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:26px}
+.badge{aspect-ratio:5/6;perspective:900px;cursor:pointer}
+.badge .face{border-radius:22px;box-shadow:none}
+.badge .face.back{padding:18px;border-width:3px;gap:8px;font-size:14px}
+.meter{height:10px;border-radius:5px;background:#ffffff33;overflow:hidden}
+.meter i{display:block;height:100%;background:#7df0c8}
+details{border-bottom:1px solid #17104a26;padding:16px 0}
+summary{font-weight:800;cursor:pointer}
+details p{color:var(--soft);margin-top:8px;max-width:68ch}
+footer{padding:34px 0 60px;color:var(--soft);font-size:14px}
+footer a{color:var(--brand);font-weight:800}
+nav{display:flex;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-top:8px}
+#gallery figure{display:grid;gap:8px}
+#gallery canvas{width:100%;height:auto;border-radius:14px;cursor:pointer;transition:transform .2s}
+#gallery canvas:hover{transform:translateY(-6px) rotate(-1.5deg)}
+#versus{display:none;background:var(--gold);color:var(--deep);border-radius:14px;padding:14px 18px;font-weight:700;margin-bottom:8px}
+#player{position:fixed;inset:0;z-index:10;background:#fff;display:none;overflow-y:auto;padding:16px}
+#player.open{display:block}
+.pin{max-width:520px;margin:auto;display:grid;gap:12px;justify-items:center}
+#bars{display:flex;gap:4px;width:100%}
+#bars i{flex:1;height:5px;border-radius:3px;background:#17104a22}
+#bars i.on{background:var(--brand)}
+#player .cardbox{width:min(430px,100%,calc((100vh - 250px)*.8));min-width:250px;position:relative}
+#quiz{position:absolute;inset:0;z-index:3;color:#fff;background:#1a0c7df5;border-radius:26px;display:none;flex-direction:column;justify-content:center;gap:12px;padding:30px;text-align:center}
+#quiz.on{display:flex}
+.row.mid{justify-content:center}
+#tag{font-size:14px;color:var(--soft);text-align:center;min-height:1.4em}
+.panel{width:100%;background:var(--deep);border-radius:16px;padding:16px;display:grid;gap:10px}
+textarea{min-height:130px;resize:vertical}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20;width:100%;height:100%}
+@media(max-width:820px){.hero{grid-template-columns:1fr;grid-template-areas:'intro' 'card' 'studio'}.preview{position:static;margin-top:28px}nav a{margin-left:10px;font-size:13px}.fields{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#quiz button{background:#fff;border-color:#fff;color:#17104a}
+#quiz button:hover{background:var(--gold);border-color:var(--gold)}
+.face.back button{background:#fff;border-color:#fff;color:#17104a}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="mono">
+:root{--bg:#fff;--deep:#f3f3f3;--ink:#000;--soft:#555;--brand:#000}
+body{font-family:'Instrument Sans',system-ui,sans-serif}
+h1,h2,.logo,.step h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-.035em}
+h1{font-size:clamp(44px,7vw,92px);line-height:.95}h2{font-size:clamp(32px,5vw,60px);line-height:1}
+.face,#wall,#gallery{--ink:#17104a;--soft:#564f86;--brand:#2b17c9;--deep:#f4f2ff;font-family:Figtree,system-ui,sans-serif}
+#bar{position:fixed;top:0;left:0;height:4px;width:100%;background:#000;transform-origin:0 0;transform:scaleX(0);z-index:9}
+header{border-bottom:1px solid #000}.logo{font-size:24px}nav a{font-weight:600}nav a:hover{text-decoration:underline;text-underline-offset:6px}
+button,.btn{border-radius:99px;padding:12px 22px;font-family:'Instrument Sans',sans-serif;font-weight:700;transition:transform .2s,background .2s,color .2s}
+button:hover,.btn:hover{background:#fff;border-color:#000;color:#000;transform:translateY(-2px)}.ghost{color:#000;border-color:#000}
+.hero{padding:56px 0 90px}.studio{border:1px solid #000;background:#fff}
+#start,#cards{background:#000;color:#fff;--soft:#bbb}#start,#cards{padding:100px 0}#badges{padding:100px 0}
+#cards>.wrap>.row button,#start button{background:#fff;color:#000;border-color:#fff}
+#cards>.wrap>.row button:hover,#start button:hover{background:#000;color:#fff}
+#drop{background:#000;border:2px dashed #777;padding:70px 20px}#drop.over{background:#222;border-color:#fff}#msg{color:#ff8a80}
+section.alt#faq{background:#fff}details{border-color:#000}summary{font-size:20px}footer a{color:#000}
+#say{font:800 clamp(28px,4.6vw,56px)/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;padding:110px 20px;max-width:960px;margin:auto}
+#say span{opacity:.14;transition:opacity .2s}#say span.on{opacity:1}
+#story{height:420vh;background:#000;color:#fff}
+.pinbox{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.step{opacity:.25;border-left:2px solid #444;padding:16px 0 16px 24px;cursor:pointer;transition:opacity .3s,border-color .3s}
+.step.on{opacity:1;border-color:#fff}.step h3{font-size:clamp(24px,3vw,38px)}.step p{color:#bbb;max-width:40ch}
+.stage{position:relative;height:min(70vh,520px)}
+.vis{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#fff;color:#000;border-radius:28px;padding:24px;text-align:center;opacity:0;transform:scale(.9) rotate(3deg);transition:opacity .4s,transform .5s;pointer-events:none}
+.vis.on{opacity:1;transform:none}
+.vis b{font:800 clamp(30px,4vw,52px)/1 'Bricolage Grotesque',sans-serif}
+.file{border:2px solid #000;border-radius:14px;padding:18px 26px;font-weight:700}
+.vis.on .fall{animation:fall 1.4s ease infinite alternate}@keyframes fall{from{transform:translateY(-24px)}to{transform:translateY(10px)}}
+#mirror{height:min(58vh,430px);max-width:100%;aspect-ratio:4/5;border-radius:18px}
+@media(max-width:820px){.pinbox{grid-template-columns:1fr;gap:16px;align-content:center}.stage{order:-1;height:48svh}#mirror{height:40svh}.step{display:none}.step.on{display:block}}
+@media(prefers-reduced-motion:reduce){.fall{animation:none!important}}
+</style>
+<style id="v2">
+#heroBox{width:min(360px,100%)}
+#trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(430px,100%);margin:20px auto 0}
+#trio button{padding:0;border:0;background:none;border-radius:14px;transform:rotate(var(--r));transition:transform .25s;line-height:0}
+#trio button:hover,#trio button:focus-visible{transform:translateY(-14px) scale(1.12);background:none;z-index:2}
+#trio canvas{width:100%;height:auto;border-radius:14px;box-shadow:0 14px 26px #0003}
+#faq .tabs{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0}
+#faq .tabs button{background:#fff;color:#000}#faq .tabs button[aria-selected=true]{background:#000;color:#fff}
+.pane{border:1px solid #000;border-radius:28px;padding:32px;min-height:340px;display:grid;gap:20px;align-content:center;justify-items:center;text-align:center}
+.pane[hidden]{display:none}.pane h3{font-size:clamp(22px,3vw,32px)}.pane p{max-width:54ch;color:#555}
+.flow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.node{border:2px solid #000;border-radius:16px;padding:18px 22px;font-weight:700;background:#fff;color:#000}
+.flow .node{animation:lit 3s infinite}.flow .node:nth-child(2){animation-delay:1s}.flow .node:nth-child(3){animation-delay:2s}
+@keyframes lit{0%,30%{background:#000;color:#fff}34%,100%{background:#fff;color:#000}}
+.device{border:2px dashed #000;border-radius:22px;padding:30px 20px 16px;width:min(420px,100%);display:grid;gap:14px}
+.track{display:flex;justify-content:space-between;align-items:center;position:relative}
+.dot{position:absolute;left:0;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#000;animation:go 2.4s ease-in-out infinite;opacity:.8}
+@keyframes go{to{left:calc(100% - 16px)}}
+.out{border:2px solid #bbb;color:#777;border-radius:16px;padding:12px 20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:560px}.chips span{border:1px solid #000;border-radius:99px;padding:8px 14px;font-weight:600}
+.chips.sent span{background:#000;color:#fff}
+.mock{width:200px;height:220px;border:2px solid #000;border-radius:18px;display:grid;place-content:center;font-weight:700;transition:box-shadow .3s}
+.mock.pdf{box-shadow:10px 10px 0 #fff,10px 10px 0 2px #000,20px 20px 0 #fff,20px 20px 0 2px #000}
+@media(prefers-reduced-motion:reduce){.flow .node,.dot{animation:none}}
+</style>
+<style id="v3">
+#bf{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}#bf button{background:#fff;color:#000;border-color:#000}#bf button[aria-pressed=true]{background:#000;color:#fff}
+.badge{transition:transform .25s}.badge:hover{transform:translateY(-10px)}.badge[hidden]{display:none}
+footer{text-align:center;font-size:17px;padding:30px 0 60px}
+#end{overflow:hidden;background:#000;color:#fff;padding:22px 0;font-size:38px;white-space:nowrap}
+#end div{display:inline-block;animation:run 18s linear infinite}#end:hover div{animation-play-state:paused}#end span{display:inline-block;margin:0 28px;animation:hop 1.6s ease-in-out infinite alternate}
+#end span:nth-child(even){animation-delay:-.8s}@keyframes run{to{transform:translateX(-50%)}}@keyframes hop{to{transform:translateY(-10px) rotate(12deg)}}
+footer a{display:inline-block;background:linear-gradient(#000,#000) 0 100%/0 2px no-repeat;text-decoration:none;transition:background-size .3s,transform .3s}footer a:hover,footer a:focus-visible{background-size:100% 2px;transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){#end div,#end span{animation:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="wrap">
+<header><span class="logo">PostYear</span><nav><a href="#story">How it works</a><a href="#start">Make yours</a><a href="#cards">Cards</a><a href="#badges">Badges</a><a href="#faq">Your file</a><a href="https://ragunathsuresh-portfolio.vercel.app/" target="_blank" rel="noopener">Portfolio</a></nav></header>
+<div id="versus" role="status"></div>
+<div class="hero">
+  <div class="intro">
+    <h1>Your year of posting is a card worth keeping</h1>
+    <p class="lead">Drop your LinkedIn analytics file and collect your cards and badges. No sign-in and no leaderboard. Your file stays on your device.</p>
+    <div class="row"><a class="btn" href="#start">Make my cards</a><button class="ghost" id="demo">Play with sample data</button></div>
+  </div>
+    <div class="studio">
+      <h3>Design your card</h3>
+      <div class="fields">
+        <label>Your name<input type="text" id="name" maxlength="28" placeholder="Your name"></label>
+        <label>Headline<input type="text" id="role" maxlength="40" placeholder="What you do"></label>
+        <label>Pattern<select id="pattern"><option value="auto">Different on each card</option><option value="rings">Rings</option><option value="checks">Checks</option><option value="stripes">Stripes</option><option value="dots">Dots</option><option value="waves">Waves</option></select></label>
+        <label>Photo (stays on this device)<input type="file" id="photo" accept="image/*"></label>
+      </div>
+      <div class="sw" id="skins" role="group" aria-label="Card colour"></div>
+      <label class="check"><input type="checkbox" id="hide"> Hide exact numbers on cards</label>
+    </div>
+  <div class="preview">
+    <div class="cardbox" id="heroBox" tabindex="0" role="button" aria-label="Sample card. Press to flip"><div class="tilt"><div class="flip">
+      <div class="face"><canvas id="heroCard" width="1080" height="1350"></canvas><div class="sheen"></div></div>
+      <div class="face back"><h3>Every card has a back</h3><p>It explains how the number was worked out and what it takes to reach the next rarity.</p><p>Common, Rare, Epic and Legendary are fixed targets. They are not a ranking against other people.</p></div>
+    </div></div></div>
+    <p class="caption">Move over the card to catch the foil. Tap to flip it.</p><div id="trio"></div>
+  </div>
+</div>
+</div>
+
+<p id="say">A year of posts is easy to forget. PostYear turns your analytics file into cards and badges, right in your browser.</p>
+<div id="story"><div class="wrap pinbox"><div><div class="step"><h3>Export your file</h3><p>On LinkedIn, open your post analytics, choose the past 365 days and press Export.</p></div><div class="step"><h3>Drop it in</h3><p>Your browser reads the .xlsx file. It is not uploaded anywhere.</p></div><div class="step"><h3>Collect your cards</h3><p>Your year becomes cards you can flip, plus eight badges to unlock.</p></div><div class="step"><h3>Save and share</h3><p>Save a card, a ZIP, a poster, a PDF carousel or a video, then post it.</p></div></div><div class="stage"><div class="vis"><b>365 days</b><div class="file">Analytics → Export</div></div><div class="vis"><div class="file fall">Analytics.xlsx</div><b>Read on your device</b></div><div class="vis"><canvas id="mirror" width="540" height="675" aria-label="Preview of your card"></canvas></div><div class="vis"><b>Ready to post</b><div class="row mid"><span class="file">PNG</span><span class="file">ZIP</span><span class="file">PDF</span><span class="file">Video</span></div></div></div></div></div>
+<section class="alt" id="start"><div class="wrap">
+  <h2>Drop your file</h2>
+  <p class="muted">Use the .xlsx that LinkedIn analytics exports. It is read by your browser and is not uploaded.</p>
+  <div id="drop"><p><b>Drag your .xlsx here</b></p><p style="margin:12px 0"><button id="pick">Choose file</button></p><input id="file" type="file" accept=".xlsx" hidden><p id="msg" role="status"></p></div>
+  <ol class="how"><li>On a computer, open your LinkedIn post analytics.</li><li>Choose the past 365 days and press Export.</li><li>Drop the downloaded file above.</li></ol>
+</div></section>
+
+<section id="badges"><div class="wrap">
+  <h2>Eight badges to unlock</h2>
+  <p class="muted" id="badgeNote">These use sample data. Drop your file to see yours. Tap a badge to see what the next level needs.</p>
+  <div class="badges" id="wall"></div>
+</div></section>
+
+<section class="alt" id="cards"><div class="wrap">
+  <h2>All your cards</h2>
+  <p class="muted" id="galNote">Sample data for now. Tap a card to open it, or save the whole set.</p>
+  <div class="row" style="margin-top:16px"><button id="zip">Save all cards (ZIP)</button><button id="poster">Save as one poster</button><button class="ghost" id="csv">Save analytics (CSV)</button></div>
+  <p id="galMsg" role="status" style="color:var(--mint);font-weight:700;min-height:1.5em"></p>
+  <div id="gallery"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Challenge a friend</h2>
+  <p class="muted">After your cards appear, press Challenge a friend. They get a code holding only your name and four totals. Paste a code here to compare.</p>
+  <div class="row" style="margin-top:16px"><label style="flex:1;min-width:220px">Challenge code<input type="text" id="code" placeholder="Paste the code or link"></label><button id="accept">Accept challenge</button></div>
+  <p id="cmsg" role="status"></p>
+</div></section>
+
+<section id="faq"><div class="wrap">
+<h2>How PostYear treats you and your file</h2><div class="tabs" role="tablist"><button role="tab" aria-selected="true">No sign-in</button><button role="tab" aria-selected="false">Your file</button><button role="tab" aria-selected="false">The AI writer</button><button role="tab" aria-selected="false">What to post</button></div><div class="pane" role="tabpanel"><h3>Straight to your cards</h3><div class="flow"><span class="node">Choose your file</span><span class="node">Browser reads it</span><span class="node">Cards appear</span></div><p>There is no account or password step.</p><button data-demo>Try it with sample data</button></div><div class="pane" role="tabpanel" hidden><h3>Your file stays on your device</h3><div class="device"><b>Your device</b><div class="track"><span class="node">.xlsx file</span><i class="dot"></i><span class="node">Your browser</span></div></div><div class="out">Upload server: your file is not sent</div><p>Closing the page clears the file’s data.</p></div><div class="pane" role="tabpanel" hidden><h3>See what gets sent</h3><div class="flow"><button data-ai="0">Sent to Claude</button><button class="ghost" data-ai="1">Stays with you</button></div><div class="chips sent" id="chips"></div><p>Sent only when you press the button, using your own Claude account. Where AI writing isn’t available, a built-in writer runs on your device.</p></div><div class="pane" role="tabpanel" hidden><h3>Pick a format</h3><div class="flow"><button data-f="0">Carousel PDF</button><button class="ghost" data-f="1">Video</button><button class="ghost" data-f="2">Single card</button></div><div class="mock pdf" id="mock">Several pages</div><p id="how">Add it to a LinkedIn post as a document.</p></div>
+</div></section>
+<div id="end" aria-hidden="true"><div><span>👀</span><span>⚡</span><span>🔥</span><span>🌱</span><span>🚀</span><span>📈</span><span>🧗</span><span>📅</span><span>👀</span><span>⚡</span><span>🔥</span><span>🌱</span><span>🚀</span><span>📈</span><span>🧗</span><span>📅</span><span>👀</span><span>⚡</span><span>🔥</span><span>🌱</span><span>🚀</span><span>📈</span><span>🧗</span><span>📅</span><span>👀</span><span>⚡</span><span>🔥</span><span>🌱</span><span>🚀</span><span>📈</span><span>🧗</span><span>📅</span></div></div>
+<div class="wrap"><footer>Built by <a href="https://ragunathsuresh-portfolio.vercel.app/" target="_blank" rel="noopener">Ragunath Suresh</a>. Open source under the MIT License. An independent project, not affiliated with or endorsed by LinkedIn.</footer></div>
+
+<div id="player" role="dialog" aria-modal="true" aria-label="Your cards">
+ <div class="pin">
+  <div class="row" style="width:100%;justify-content:space-between"><button class="ghost" id="close">Close</button><button class="ghost" id="sound" aria-pressed="false">Sound off</button></div>
+  <div id="bars"></div>
+  <div class="cardbox" id="box" tabindex="0" aria-label="Card. Press Enter to flip"><div class="tilt"><div class="flip">
+    <div class="face"><canvas id="stage" width="1080" height="1350"></canvas><div class="sheen"></div></div>
+    <div class="face back" id="back"></div></div></div>
+    <div id="quiz"></div>
+  </div>
+  <div class="row mid"><button class="ghost" id="prev">Back</button><button class="ghost" id="flipBtn">Flip</button><button id="next">Next</button></div>
+  <div id="tag" role="status"></div>
+  <div class="panel">
+    <h3>Save and share</h3>
+    <div class="row"><label style="flex:1">Image size<select id="size"><option value="1350">Post, 4:5</option><option value="1080">Square, 1:1</option><option value="1920">Story, 9:16</option></select></label></div>
+    <div class="row"><button id="save">Save card</button><button id="share">Share card</button><button id="zipAll">Save all</button><button id="pdf">Carousel PDF</button><button id="video">Video</button><button id="challenge">Challenge a friend</button></div>
+  </div>
+  <div class="panel">
+    <h3>Write my caption</h3>
+    <div class="row"><label style="flex:1">Tone<select id="tone"><option>Proud</option><option>Humble</option><option>Funny</option><option>Bold</option></select></label><button id="write">Write caption</button><button class="ghost" id="coach">Plan next year</button></div>
+    <textarea id="text" aria-label="Caption"></textarea>
+    <div class="row"><button id="post">Copy and open LinkedIn</button><span id="who" style="font-size:13px;color:var(--soft)"></span></div>
+  </div>
+ </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const compact=n=>new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:0}).format(n);
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const claudeUse=n=>typeof window.claude?.use==="function"?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const inClaude=typeof window.claude?.use==="function";
+
+/* ---------- read the export ---------- */
+const num=v=>typeof v==="number"?v:Number(String(v??"").replace(/[,%\s]/g,""))||0;
+const date=v=>{ if(v instanceof Date) return v; const d=new Date(v); return v&&!isNaN(d)?d:null; };
+function sheet(wb,word){ const n=wb.SheetNames.find(s=>s.toUpperCase().includes(word)); return n?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:""}):[]; }
+const low=c=>String(c).trim().toLowerCase();
+function table(rows,heads){
+  const h=rows.findIndex(r=>heads.every(x=>r.some(c=>low(c)===x)));
+  if(h<0) return [];
+  const at=heads.map(x=>rows[h].findIndex(c=>low(c)===x));
+  return rows.slice(h+1).map(r=>at.map(k=>r[k])).filter(r=>r[0]!==""&&r[0]!=null);
+}
+function parse(wb){
+  const daily=table(sheet(wb,"ENGAGEMENT"),["date","impressions","engagements"]).map(([d,a,b])=>({d:date(d),imp:num(a),eng:num(b)})).filter(x=>x.d);
+  if(!daily.length) throw new Error("No daily figures found. Use the .xlsx exported from LinkedIn analytics with LinkedIn set to English.");
+  const followers=table(sheet(wb,"FOLLOWERS"),["date","new followers"]).reduce((s,r)=>s+num(r[1]),0);
+  let top=0,topDate=null;
+  const tp=sheet(wb,"TOP POSTS"), h=tp.findIndex(r=>r.some(c=>low(c)==="impressions"));
+  if(h>=0){ const k=tp[h].findIndex(c=>low(c)==="impressions");
+    tp.slice(h+1).forEach(r=>{ if(num(r[k])>top){ top=num(r[k]); topDate=date(r[k-1]); } }); }
+  const audience=table(sheet(wb,"DEMOGRAPHICS"),["top demographics","value","percentage"]).filter(r=>/job title/i.test(r[0])).slice(0,4).map(r=>String(r[1]));
+  return {daily,followers,top,topDate,audience};
+}
+function sample(){
+  const daily=Array.from({length:365},(_,k)=>{ const d=new Date(2026,0,1+k); const imp=Math.round(120+90*Math.sin(k/9)+(d.getMonth()===8?420:0)+(d.getDay()===2?300:0)+k/2); return {d,imp,eng:Math.round(imp*.042)}; });
+  return {daily,followers:640,top:8450,topDate:new Date(2026,8,16),audience:["Software Engineer","Recruiter","Student","Founder"]};
+}
+
+/* ---------- numbers ---------- */
+const RARITY=["Common","Rare","Epic","Legendary"], FOIL=["#b9c0d4","#4fd6ff","#c77bff","#ffc53d"];
+const level=(v,t)=>t.filter(x=>v>=x).length;
+function analyse(d){
+  const days=[...d.daily].sort((a,b)=>a.d-b.d), sum=(a,k)=>a.reduce((s,r)=>s+r[k],0);
+  const tot=sum(days,"imp"), eng=sum(days,"eng"), rate=tot?eng/tot*100:0;
+  const months=new Map(); days.forEach(r=>{ const k=r.d.getFullYear()*12+r.d.getMonth(); const m=months.get(k)||{name:r.d.toLocaleString("en-US",{month:"long"}),v:0}; m.v+=r.imp; months.set(k,m); });
+  const list=[...months.values()].slice(-13), best=list.reduce((a,b)=>b.v>a.v?b:a);
+  const week=Array.from({length:7},()=>({s:0,n:0})); days.forEach(r=>{ const w=week[r.d.getDay()]; w.s+=r.imp; w.n++; });
+  const avg=week.map(w=>w.n?w.s/w.n:0), bestWd=avg.indexOf(Math.max(...avg));
+  let run=0,streak=0,prev=null; days.forEach(r=>{ const next=prev&&Math.round((r.d-prev)/864e5)===1; run=r.eng>0?(next?run+1:1):0; prev=r.d; streak=Math.max(streak,run); });
+  const half=Math.floor(days.length/2), h1=sum(days.slice(0,half),"imp"), h2=sum(days.slice(half),"imp");
+  const climb=h1?Math.max(0,Math.round((h2/h1-1)*100)):0;
+  const bigDay=days.reduce((a,b)=>b.imp>a.imp?b:a), active=days.filter(r=>r.eng>0).length;
+  const persona = tot>=5e5?["The Signal Tower","Your words travel a long way."]
+    : rate>=5?["The Conversation Magnet","People stop, react and reply."]
+    : climb>=60?["The Comeback Arc","Your second half left the first behind."]
+    : d.top&&d.top>=tot*.25?["The One-Hit Comet","One post lit up the whole year."]
+    : streak>=30?["The Metronome","You keep showing up."]
+    : ["The Slow Burner","The best part is still ahead."];
+  const B=(id,name,what,v,t,unit)=>{ const lv=level(v,t); return {id,name,what,v,t,unit,lv,next:t[lv]}; };
+  const badges=[
+    B("reach","Reach","Total impressions",tot,[1e4,1e5,5e5],""),
+    B("spark","Spark","Engagement rate",+rate.toFixed(1),[2,4,7],"%"),
+    B("streak","Streak","Days in a row with engagement",streak,[7,30,100]," days"),
+    B("growth","Growth","New followers",d.followers,[100,1000,5000],""),
+    B("breakout","Breakout","Impressions on your top post",d.top,[1000,10000,100000],""),
+    B("bigday","Big Day","Most impressions in one day",bigDay.imp,[500,5000,50000],""),
+    B("climber","Climber","Second half growth over the first",climb,[10,50,150],"%"),
+    B("present","Showing Up","Days with engagement",active,[90,180,300]," days")];
+  return {d,days:days.length,tot,eng,rate,list,best,avg,bestWd,streak,climb,bigDay,active,persona,badges};
+}
+
+/* ---------- card drawing ---------- */
+const SKINS=[
+  {n:"Ultraviolet",a:"#4b25ff",b:"#ff5aac",p:"#140a45",ink:"#ffffff",acc:"#ffc53d"},
+  {n:"Marigold",a:"#ffb000",b:"#2b17c9",p:"#fff6dc",ink:"#1c1147",acc:"#2b17c9"},
+  {n:"Mint",a:"#0d7a63",b:"#7df0c8",p:"#effff8",ink:"#06362c",acc:"#c61e66"},
+  {n:"Flamingo",a:"#ff4fa3",b:"#ffd9ea",p:"#3d0b3d",ink:"#ffffff",acc:"#7df0c8"},
+  {n:"Ink",a:"#111111",b:"#f3f1ea",p:"#f3f1ea",ink:"#111111",acc:"#d81f2a"}];
+/* each card's own look, used when the colour is set to Mix */
+const S=(a,b,p,ink,acc,art,full)=>({a,b,p,ink,acc,art,full});
+const LOOKS={
+  cover:S("#c8ff3d","#4b25ff","#14083f","#ffffff","#c8ff3d","ripple",true),
+  reach:S("#5a2bff","#ff5aac","#10083a","#ffffff","#ffc53d","rings"),
+  month:S("#ff6a3d","#ffd23f","#2a0b23","#fff3e6","#ffd23f","waves"),
+  weekday:S("#00a88f","#c8ff3d","#effff8","#05372c","#0b7d68","checks"),
+  rate:S("#ff3d7f","#ffb3d1","#3a0730","#ffffff","#7df0c8","dots"),
+  bigday:S("#111111","#f3f1ea","#f3f1ea","#111111","#d81f2a","rings"),
+  top:S("#ffc53d","#ff5a36","#1b0b2e","#ffffff","#ffc53d","burst",true),
+  followers:S("#2b6bff","#7df0ff","#061a4d","#ffffff","#7df0ff","ripple",true),
+  audience:S("#ff8a00","#8a2bff","#fff6dc","#1c1147","#6a1fd0","stripes"),
+  persona:S("#ff4fd8","#38f3ff","#12052e","#ffffff","#38f3ff","blobs",true),
+  badges:S("#7a2bff","#ffc53d","#17104a","#ffffff","#ffc53d","dots"),
+  summary:S("#d6ff4b","#ff4fa3","#fffdf4","#191033","#4b25ff","checks")};
+const me={name:"",role:"",skin:-1,pattern:"auto",hide:false,img:null};
+try{ const s=JSON.parse(localStorage.getItem("postyear2")||"{}"); for(const k of ["name","role","pattern"]) if(typeof s[k]==="string") me[k]=s[k]; if(SKINS[s.skin]) me.skin=s.skin; }catch(e){}
+const remember=()=>{ try{ localStorage.setItem("postyear2",JSON.stringify({name:me.name,role:me.role,skin:me.skin,pattern:me.pattern})); }catch(e){} };
+const look=key=>me.skin<0?LOOKS[key]:{...SKINS[me.skin],art:LOOKS[key].art,full:LOOKS[key].full};
+
+const D="Unbounded,system-ui,sans-serif", F="Figtree,system-ui,sans-serif";
+function text(x,t,px,py,size,color,{w=700,f=F,max=900,align="left"}={}){
+  let s=size; do{ x.font=`${w} ${s}px ${f}`; s-=2; }while(x.measureText(t).width>max&&s>16);
+  x.textAlign=align; x.fillStyle=color; x.fillText(t,px,py); x.textAlign="left";
+}
+const rr=(x,a,b,w,h,r)=>{ x.beginPath(); x.roundRect(a,b,w,h,r); };
+const dot=(x,a,b,r,c)=>{ x.fillStyle=c; x.beginPath(); x.arc(a,b,Math.max(0,r),0,7); x.fill(); };
+/* moving background; T is seconds */
+function art(x,kind,a,b,T,y0,h){
+  x.save(); x.beginPath(); x.rect(0,y0,1080,h); x.clip(); x.fillStyle=a; x.fillRect(0,y0,1080,h); x.fillStyle=b; x.strokeStyle=b;
+  const mid=y0+h/2;
+  if(kind==="rings"){ x.lineWidth=46; for(let r=(T*40)%100;r<1300;r+=100){ x.beginPath(); x.arc(840,y0+h*.4,r+1,0,7); x.stroke(); } }
+  else if(kind==="checks"){ const o=(T*30)%160; for(let i=-2;i<15;i++) for(let j=0;j<h/80+1;j++) if((i+j)&1) x.fillRect(i*80+o,y0+j*80,80,80); }
+  else if(kind==="stripes"){ x.lineWidth=46; for(let p=-800+(T*40)%110;p<1300;p+=110){ x.beginPath(); x.moveTo(p,y0+h+20); x.lineTo(p+h+40,y0-20); x.stroke(); } }
+  else if(kind==="dots"){ for(let i=0;i<10;i++) for(let j=0;j<h/100+1;j++) dot(x,i*120+(j%2)*60,y0+j*100+40,22+14*Math.sin(T*2+i*.7+j),b); }
+  else if(kind==="burst"){ x.translate(540,mid); x.rotate(T*.15); for(let k=0;k<24;k+=2){ x.beginPath(); x.moveTo(0,0); x.arc(0,0,1500,k*Math.PI/12,(k+1)*Math.PI/12); x.fill(); } }
+  else if(kind==="ripple"){ const top=y0<500; x.lineWidth=34; for(let k=0;k<6;k++){ x.globalAlpha=1-k*.13; x.beginPath(); x.ellipse(540,top?y0-30:y0+h+30,160+k*120+Math.sin(T*2-k)*24,50+k*62+Math.sin(T*2-k)*14,0,0,7); x.stroke(); } x.globalAlpha=1; }
+  else if(kind==="blobs"){ [[200,.2],[850,.6],[520,.9],[900,.1]].forEach(([px,f],k)=>{ const cx=px+Math.sin(T+k*2)*90, cy=y0+h*f+Math.cos(T*.8+k)*60, g=x.createRadialGradient(cx,cy,0,cx,cy,330); g.addColorStop(0,k%2?b:"#ffe45c"); g.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=g; x.fillRect(0,y0,1080,h); }); }
+  else { x.lineWidth=34; for(let k=0;k<h/70+1;k++){ x.beginPath(); for(let p=0;p<=1100;p+=20) x.lineTo(p,y0+k*70+Math.sin(p/110+k*.4+T*2)*34); x.stroke(); } }
+  x.restore();
+}
+function sparkle(x,cx,cy,r,c){ x.fillStyle=c; x.beginPath(); x.moveTo(cx,cy-r); x.quadraticCurveTo(cx,cy,cx+r,cy); x.quadraticCurveTo(cx,cy,cx,cy+r); x.quadraticCurveTo(cx,cy,cx-r,cy); x.quadraticCurveTo(cx,cy,cx,cy-r); x.fill(); }
+function paint(c,card,n,total,demo,t=1,T=0,sel=null){
+  const x=c.getContext("2d"), s=look(card.key), kind=me.pattern==="auto"?s.art:me.pattern, hots=[];
+  x.clearRect(0,0,1080,1350); x.save(); rr(x,0,0,1080,1350,64); x.clip();
+  x.fillStyle=s.p; x.fillRect(0,0,1080,1350);
+  if(s.full){ art(x,kind,s.a,s.b,T,0,420); art(x,kind,s.a,s.b,T,1150,200); x.fillStyle=s.p; rr(x,0,380,1080,790,54); x.fill(); }
+  else { art(x,kind,s.a,s.b,T,0,480); x.fillStyle=s.p; rr(x,0,400,1080,1000,64); x.fill(); }
+  const name=me.name||"Your year", role=me.role||"2026 in posts";
+  x.fillStyle=s.p; rr(x,60,60,640,150,75); x.fill();
+  x.save(); x.beginPath(); x.arc(135,135,60,0,7); x.clip();
+  if(me.img){ const m=Math.min(me.img.width,me.img.height); x.drawImage(me.img,(me.img.width-m)/2,(me.img.height-m)/2,m,m,75,75,120,120); }
+  else { x.fillStyle=s.acc; x.fillRect(75,75,120,120); text(x,name.trim().slice(0,1).toUpperCase(),135,157,64,s.p,{f:D,w:900,align:"center"}); }
+  x.restore();
+  text(x,name,220,128,44,s.ink,{w:800,max:440}); text(x,role,220,176,30,s.ink,{w:500,max:440});
+  text(x,card.label,80,490,44,s.ink,{f:D,w:700,max:920});
+  card.draw(x,s,t,T,sel,hots);
+  x.fillStyle=s.p; rr(x,50,1225,980,82,41); x.fill();
+  text(x,"PostYear",90,1280,38,s.ink,{f:D,w:900});
+  if(SITE) text(x,SITE,590,1276,26,s.ink,{w:700,align:"center",max:360});
+  text(x,demo?"Sample data":`Card ${n+1} of ${total}`,990,1278,30,s.ink,{align:"right",w:700});
+  [[1010,250,30],[70,330,18],[990,1190,20]].forEach(([a,b,r],k)=>sparkle(x,a,b,r*(.75+.25*Math.sin(T*3+k*2)),"#fff"));
+  x.restore();
+  x.lineWidth=22; x.strokeStyle=FOIL[card.rarity]; rr(x,11,11,1058,1328,54); x.stroke();
+  x.fillStyle=FOIL[card.rarity]; rr(x,760,262,240,58,29); x.fill();
+  text(x,RARITY[card.rarity],880,302,30,"#140a45",{w:800,align:"center",max:210});
+  c._hots=hots;
+}
+const SITE=!inClaude&&location.protocol==="https:"?location.host:"";
+const exact=(v,suffix="")=>me.hide?compact(v)+"+"+suffix:fmt(v)+suffix;
+const WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const day=d=>d.toLocaleDateString("en-US",{day:"numeric",month:"long"});
+function build(a){
+  const bl=id=>a.badges.find(b=>b.id===id), rar=id=>bl(id).lv;
+  const need=id=>{ const b=bl(id); return b.next?`Next rarity at ${fmt(b.next)}${b.unit}.`:"You reached the highest rarity."; };
+  const meter=(x,s,id,t)=>{ const b=bl(id); x.globalAlpha=.2; x.fillStyle=s.ink; rr(x,80,1115,920,22,11); x.fill(); x.globalAlpha=1; x.fillStyle=s.acc; rr(x,80,1115,Math.max(22,920*(b.next?Math.min(1,b.v/b.next):1)*t),22,11); x.fill();
+    text(x,b.next?`${b.name} badge: ${fmt(Math.ceil(b.next-b.v))}${b.unit} to ${RARITY[b.lv+1]}`:`${b.name} badge: top level reached`,80,1090,30,s.ink); };
+  const huge=(x,s,str,y,size=190,px=80,align="left")=>text(x,str,px,y,size,s.acc,{f:D,w:900,max:920,align});
+  const overall=Math.min(3,Math.floor(a.badges.reduce((n,b)=>n+b.lv,0)/5));
+  const out=[
+    {key:"cover",label:"My year in posts",rarity:Math.max(...a.badges.map(b=>b.lv)),back:`${a.days} days of your export, read on this device.`,draw(x,s,t,T){
+      huge(x,s,String(Math.round(a.days*t)),810,300,540,"center"); text(x,"days, one story",540,930,64,s.ink,{w:800,align:"center"}); text(x,"Swipe to open it",540,1020,40+Math.sin(T*4)*2,s.ink,{w:500,align:"center"}); }},
+    {key:"reach",label:"Total reach",rarity:rar("reach"),hint:"Tap a planet to see its month.",back:"The sum of daily impressions in your export. "+need("reach"),draw(x,s,t,T,sel,hots){
+      huge(x,s,exact(a.tot*t),605,130); text(x,"impressions",80,665,46,s.ink,{w:800});
+      const max=Math.max(...a.list.map(m=>m.v),1);
+      x.strokeStyle=s.ink; x.lineWidth=3; x.globalAlpha=.25; for(const r of [120,210]){ x.beginPath(); x.ellipse(540,850,r*2,r*.65,0,0,7); x.stroke(); } x.globalAlpha=1;
+      dot(x,540,850,48*t,s.acc);
+      a.list.forEach((m,k)=>{ const R=k%2?210:120, ang=k*Math.PI*2/a.list.length+T*(k%2?.18:-.25), px=540+Math.cos(ang)*R*2, py=850+Math.sin(ang)*R*.65, r=10+22*Math.sqrt(m.v/max);
+        dot(x,px,py,r*t,sel===k?s.ink:k%2?s.a:s.b); hots.push({x:px-r-12,y:py-r-12,w:2*r+24,h:2*r+24,id:k}); });
+      const m=a.list[sel]; text(x,m?`${m.name}: ${exact(m.v)} impressions`:`about ${exact(a.tot/a.days)} a day`,540,1042,32,s.ink,{align:"center"}); meter(x,{...s},"reach",t); x.fillStyle=s.p; }},
+    {key:"month",label:"Loudest month",rarity:rar("reach"),quiz:true,hint:"Tap a bar to see that month.",back:"Daily impressions added up by calendar month.",draw(x,s,t,T,sel,hots){
+      const m=sel!=null?a.list[sel]:a.best; huge(x,s,m.name,620,104); text(x,`${exact(m.v)} impressions`,80,685,40,s.ink);
+      const w=920/a.list.length, max=Math.max(a.best.v,1);
+      a.list.forEach((q,k)=>{ const h=Math.max(14,q.v/max*390*t), px=80+k*w; x.fillStyle=(sel??a.list.indexOf(a.best))===k?s.acc:s.a; rr(x,px+6,1130-h,w-12,h,(w-12)/2); x.fill(); text(x,q.name[0],px+w/2,1180,28,s.ink,{align:"center"}); hots.push({x:px,y:720,w,h:470,id:k}); }); }},
+    {key:"weekday",label:"Best day of the week",rarity:1,hint:"Tap a petal to see that weekday.",back:"Average impressions for each weekday. This is the day impressions arrived, which is not always the day you posted.",draw(x,s,t,T,sel,hots){
+      const k0=sel??a.bestWd; huge(x,s,WD[k0],610,100); text(x,`${exact(a.avg[k0])} impressions on average`,80,675,38,s.ink);
+      const max=Math.max(...a.avg,1), cx=540, cy=945;
+      a.avg.forEach((v,k)=>{ const mid=-Math.PI/2+k*Math.PI*2/7, r=(60+110*v/max)*t; x.fillStyle=k===k0?s.acc:s.a; x.globalAlpha=k===k0?1:.55; x.beginPath(); x.moveTo(cx,cy); x.arc(cx,cy,r,mid-.4,mid+.4); x.fill(); x.globalAlpha=1;
+        const lx=cx+Math.cos(mid)*240, ly=cy+Math.sin(mid)*210; text(x,WD[k].slice(0,3),lx,ly+10,30,s.ink,{align:"center"}); const hx=cx+Math.cos(mid)*120, hy=cy+Math.sin(mid)*120; hots.push({x:hx-80,y:hy-80,w:160,h:160,id:k}); });
+      dot(x,cx,cy,34,s.p); }},
+    {key:"rate",label:"Engagement",rarity:rar("spark"),back:"Engagements divided by impressions. "+need("spark"),draw(x,s,t){
+      huge(x,s,(a.rate*t).toFixed(1)+"%",640,170); text(x,`${exact(a.eng)} reactions, comments and shares`,80,710,38,s.ink);
+      const lit=Math.round(Math.min(100,a.rate)*t);
+      for(let k=0;k<100;k++){ const px=92+(k%20)*47, py=780+Math.floor(k/20)*50; x.globalAlpha=k<lit?1:.2; dot(x,px,py,k<lit?18:14,k<lit?s.acc:s.ink); } x.globalAlpha=1;
+      text(x,`About ${Math.round(a.rate)} of every 100 views got a response`,80,1035,34,s.ink); meter(x,s,"spark",t); }},
+    {key:"bigday",label:"Biggest day",rarity:rar("bigday"),hint:"Tap any square to see that day.",back:need("bigday"),draw(x,s,t,T,sel,hots){
+      const d=sel!=null?a.d.daily[sel]:a.bigDay; huge(x,s,exact(d.imp*(sel!=null?1:t)),610,120); text(x,`impressions on ${day(d.d)}`,80,675,38,s.ink);
+      const rows=[...new Set(a.d.daily.map(r=>r.d.getFullYear()*12+r.d.getMonth()))].sort((p,q)=>p-q).slice(-13), rh=Math.min(34,440/rows.length);
+      a.d.daily.forEach((r,k)=>{ const j=rows.indexOf(r.d.getFullYear()*12+r.d.getMonth()); if(j<0||k/a.d.daily.length>t) return; const px=80+(r.d.getDate()-1)*29.7, py=720+j*rh;
+        x.globalAlpha=.12+.88*Math.sqrt(r.imp/(a.bigDay.imp||1)); x.fillStyle=r===a.bigDay||k===sel?s.acc:s.ink; rr(x,px,py,25,rh-5,6); x.fill(); x.globalAlpha=1;
+        if(k===sel||(sel==null&&r===a.bigDay)){ x.strokeStyle=s.acc; x.lineWidth=5; rr(x,px-4,py-4,33,rh+3,8); x.stroke(); } hots.push({x:px,y:py,w:29.7,h:rh,id:k}); }); }},
+  ];
+  if(a.d.top) out.push({key:"top",label:"Top post",rarity:rar("breakout"),back:"From the Top posts sheet. "+need("breakout"),draw(x,s,t,T){
+    const share=a.tot?Math.min(1,a.d.top/a.tot):0;
+    x.lineWidth=46; x.lineCap="round"; x.strokeStyle="rgba(128,128,128,.3)"; x.beginPath(); x.arc(540,750,200,0,7); x.stroke(); x.strokeStyle=s.acc; x.beginPath(); x.arc(540,750,200,-Math.PI/2,-Math.PI/2+Math.max(.02,share*t)*Math.PI*2); x.stroke(); x.lineCap="butt";
+    text(x,exact(a.d.top*t),540,770,84,s.ink,{f:D,w:900,max:320,align:"center"}); text(x,"impressions",540,830,34,s.ink,{align:"center"});
+    text(x,`${Math.round(share*100)}% of your whole year`,540,1040,46,s.acc,{w:800,align:"center"}); text(x,a.d.topDate?"Posted "+day(a.d.topDate):"Your best performer",540,1100,36,s.ink,{w:500,align:"center"}); }});
+  if(a.d.followers) out.push({key:"followers",label:"New followers",rarity:rar("growth"),back:"New followers only. The export does not list unfollows. "+need("growth"),draw(x,s,t,T){
+    huge(x,s,"+"+exact(a.d.followers*t),650,180,540,"center"); text(x,"people joined you",540,725,46,s.ink,{w:800,align:"center"});
+    const per=Math.max(1,Math.ceil(a.d.followers/120)), count=Math.ceil(a.d.followers/per);
+    for(let k=0;k<count*t;k++){ const px=104+(k%20)*46, py=785+Math.floor(k/20)*52+Math.sin(T*4+k*.6)*4; dot(x,px,py,10,k%3?s.acc:s.b); rr(x,px-13,py+13,26,18,9); x.fill(); }
+    text(x,per>1?`Each figure is up to ${per} people`:"One figure for each new follower",540,1125,30,s.ink,{w:500,align:"center"}); }});
+  if(a.d.audience.length) out.push({key:"audience",label:"Who is reading",rarity:1,back:"The top job titles in your audience sheet.",draw(x,s,t,T){
+    a.d.audience.forEach((j,n)=>{ const p=Math.min(1,Math.max(0,t*4-n)), y=560+n*150, px=80+(1-p)*900+Math.sin(T*2+n)*8; x.fillStyle=[s.acc,s.a,s.b,s.ink][n]; rr(x,px,y,900-n*60,118,59); x.fill(); dot(x,px+59,y+59,44,s.p); text(x,String(n+1),px+59,y+75,44,s.ink,{f:D,w:900,align:"center"}); text(x,j,px+128,y+74,46,n===2&&me.skin<0?"#fff":s.p,{w:800,max:720-n*60}); }); }});
+  out.push({key:"persona",label:"Your poster type",rarity:overall,back:"Chosen from your reach, engagement, growth and streak. The web shows your level in each badge.",draw(x,s,t,T){
+    const cx=540, cy=765, R=140, B=a.badges, pt=(k,r)=>{ const q=-Math.PI/2+k*Math.PI/4+Math.sin(T*.6)*.12; return [cx+Math.cos(q)*r,cy+Math.sin(q)*r]; };
+    x.strokeStyle=s.ink; x.lineWidth=2; x.globalAlpha=.3; for(let l=1;l<=3;l++){ x.beginPath(); for(let k=0;k<=8;k++) x.lineTo(...pt(k,R*l/3)); x.stroke(); } x.globalAlpha=1;
+    x.beginPath(); B.forEach((b,k)=>x.lineTo(...pt(k,R*(.15+.85*b.lv/3)*t))); x.closePath(); x.fillStyle=s.acc; x.globalAlpha=.55; x.fill(); x.globalAlpha=1; x.strokeStyle=s.acc; x.lineWidth=6; x.stroke();
+    B.forEach((b,k)=>{ const [px,py]=pt(k,R+48); dot(x,px,py,24,FOIL[b.lv]); text(x,b.name[0],px,py+10,28,"#140a45",{w:800,align:"center"}); });
+    text(x,a.persona[0],540,1050,70,s.ink,{f:D,w:900,align:"center",max:920}); text(x,a.persona[1],540,1120,38,s.acc,{align:"center"}); }});
+  const got=a.badges.filter(b=>b.lv).length;
+  out.push({key:"badges",label:`${got} of 8 badges`,rarity:overall,hint:"Tap a medal to see its number.",back:"Scroll to the badge wall to see what each one needs.",draw(x,s,t,T,sel,hots){
+    a.badges.forEach((b,k)=>{ const px=110+(k%4)*230+30, py=640+Math.floor(k/4)*270+Math.sin(T*2+k)*8; x.globalAlpha=b.lv?1:.3; hex(x,px+55,py,100*Math.min(1,t*1.4),FOIL[b.lv]); hex(x,px+55,py,76*Math.min(1,t*1.4),sel===k?s.acc:"#140a45"); text(x,b.lv?compact(b.v):ICON[b.id],px+55,py+16,46,sel===k?"#140a45":"#fff",{f:D,w:900,align:"center",max:120}); text(x,b.name,px+55,py+140,30,s.ink,{align:"center",max:200}); x.globalAlpha=1; hots.push({x:px-45,y:py-100,w:200,h:250,id:k}); });
+    const b=a.badges[sel]; text(x,b?`${b.what}: ${exact(b.v)}${b.unit}`:"Collect all eight next year",540,1140,36,s.ink,{align:"center"}); }});
+  out.push({key:"summary",label:"My year at a glance",rarity:overall,back:a.persona[1],draw(x,s,t){
+    const rows=[["Impressions",exact(a.tot*t)],["Engagement rate",(a.rate*t).toFixed(1)+"%"],["Longest streak",Math.round(a.streak*t)+" days"],["Loudest month",a.best.name],["Best weekday",WD[a.bestWd]],["New followers",exact(a.d.followers*t)]];
+    rows.forEach(([n,v],k)=>{ const y=575+k*82; text(x,n,80,y,36,s.ink,{w:500}); text(x,v,1000,y,46,s.acc,{f:D,w:900,align:"right",max:480}); x.setLineDash([6,10]); x.strokeStyle=s.ink; x.globalAlpha=.35; x.lineWidth=3; x.beginPath(); x.moveTo(80,y+28); x.lineTo(1000,y+28); x.stroke(); x.setLineDash([]); x.globalAlpha=1; });
+    let px=190; for(let k=0;px<890;k++){ const w=4+((a.tot>>(k%16))&3)*3; x.fillStyle=s.ink; x.fillRect(px,1062,w,70); px+=w+8; }
+    text(x,a.persona[0],540,1185,40,s.ink,{f:D,w:700,align:"center"}); }});
+  return out;
+}
+function hex(x,cx,cy,r,fill){ x.fillStyle=fill; x.beginPath(); for(let k=0;k<6;k++){ const a=Math.PI/3*k-Math.PI/2; x.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a)); } x.fill(); }
+
+/* ---------- badges ---------- */
+const ICON={reach:"👀",spark:"⚡",streak:"🔥",growth:"🌱",breakout:"🚀",bigday:"📈",climber:"🧗",present:"📅"};
+function paintBadge(c,b,demo){
+  c.width=1000; c.height=1200; const x=c.getContext("2d"), col=FOIL[b.lv];
+  x.fillStyle="#140a45"; rr(x,0,0,1000,1200,90); x.fill();
+  const g=x.createLinearGradient(150,100,850,800); g.addColorStop(0,col); g.addColorStop(.5,"#fff"); g.addColorStop(1,col);
+  x.globalAlpha=b.lv?1:.3; hex(x,500,450,370,g); hex(x,500,450,310,"#2b17c9"); hex(x,500,450,270,g); x.globalAlpha=1;
+  text(x,b.lv?compact(b.v)+(b.unit.trim()==="%"?"%":""):ICON[b.id],500,510,170,"#140a45",{f:D,w:900,align:"center",max:390});
+  text(x,b.name,500,940,100,"#fff",{f:D,w:900,align:"center"});
+  text(x,b.lv?RARITY[b.lv]:"Locked",500,1030,56,col,{w:800,align:"center"});
+  text(x,demo?"Sample data":(me.name?me.name+" on PostYear":"PostYear"),500,1130,40,"#d5cfff",{align:"center"});
+}
+const el=(tag,cls,t)=>{ const n=document.createElement(tag); if(cls) n.className=cls; if(t!=null) n.textContent=t; return n; };
+function wall(a,demo){
+  $("wall").textContent="";
+  a.badges.forEach(b=>{
+    const box=el("div","badge"), tilt=el("div","tilt"), flip=el("div","flip"), front=el("div","face"), back=el("div","face back"), c=el("canvas");
+    paintBadge(c,b,demo); front.append(c,el("div","sheen"));
+    const meter=el("div","meter"), bar=el("i"); bar.style.width=Math.min(100,b.next?b.v/b.next*100:100)+"%"; meter.append(bar);
+    const save=el("button",null,"Save badge"); save.onclick=async e=>{ e.stopPropagation(); give(await png(c),`postyear-${b.id}.png`); };
+    back.append(el("h3",null,b.name),el("p",null,`${b.what}: ${fmt(b.v)}${b.unit}`),meter,el("p",null,b.next?`${fmt(Math.ceil(b.next-b.v))}${b.unit} to reach ${RARITY[b.lv+1]}`:"Top level reached"));
+    if(b.lv) back.append(save);
+    flip.append(front,back); tilt.append(flip); box.append(tilt);
+    box.tabIndex=0; box.setAttribute("role","button"); box.setAttribute("aria-label",`${b.name}, ${b.lv?RARITY[b.lv]:"locked"}. Press to flip`);
+    interactive(box); $("wall").append(box);
+  });
+}
+
+/* ---------- tilt, flip, confetti, sound ---------- */
+function interactive(box,onSwipe,onTap){
+  const tilt=box.querySelector(".tilt"); let sx=null;
+  box.addEventListener("pointermove",e=>{ if(calm) return; const r=box.getBoundingClientRect(), px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+    tilt.style.transform=`rotateY(${(px-.5)*16}deg) rotateX(${(.5-py)*16}deg)`; box.style.setProperty("--x",px*100+"%"); box.style.setProperty("--y",py*100+"%"); });
+  const reset=()=>tilt.style.transform="";
+  box.addEventListener("pointerleave",reset); box.addEventListener("pointercancel",()=>{ sx=null; reset(); });
+  box.addEventListener("pointerdown",e=>sx=e.clientX);
+  box.addEventListener("pointerup",e=>{ if(sx===null||e.target.closest("button,#quiz")){ sx=null; return; } const d=e.clientX-sx; sx=null;
+    if(onSwipe&&Math.abs(d)>40) onSwipe(d<0?1:-1); else if(!onTap?.(e)) box.classList.toggle("flipped"); });
+  box.addEventListener("keydown",e=>{ if(e.target===box&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); box.classList.toggle("flipped"); } });
+}
+function confetti(){
+  if(calm) return; const c=$("fx"), x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
+  const P=Array.from({length:140},()=>({x:c.width/2,y:c.height*.4,vx:(Math.random()-.5)*18,vy:Math.random()*-16-2,c:FOIL[1+Math.random()*3|0],s:6+Math.random()*9}));
+  let f=0; (function step(){ x.clearRect(0,0,c.width,c.height); if(++f>110) return; P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.5; x.fillStyle=p.c; x.fillRect(p.x,p.y,p.s,p.s*.6); }); requestAnimationFrame(step); })();
+}
+let sound=false, ac=null;
+function blip(f){ if(!sound) return; ac=ac||new AudioContext(); const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=f; g.gain.setValueAtTime(.08,ac.currentTime); g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+.2); }
+$("sound").onclick=()=>{ sound=!sound; $("sound").textContent=sound?"Sound on":"Sound off"; $("sound").setAttribute("aria-pressed",sound); blip(660); };
+
+/* ---------- player ---------- */
+let A=null,cards=[],i=0,isDemo=true,rival=null,anim=0,guessed=false,opener=null;
+const say=t=>$("tag").textContent=t;
+let sel=null,bursts=[];
+function show(n){
+  if(n<0||n>=cards.length) return;
+  i=n; sel=null; bursts=[]; const card=cards[i], run=++anim, start=performance.now(); let last=0;
+  $("box").classList.remove("flipped");
+  (function frame(now){ if(run!==anim) return;
+    if(now-last>30){ last=now; const p=calm?1:Math.min(1,Math.max(0,(now-start)/900)), c=$("stage");
+      paint(c,cards[i],i,cards.length,isDemo,1-Math.pow(1-p,3),calm?0:now/1000,sel);
+      const x=c.getContext("2d"); bursts=bursts.filter(b=>now-b.t<700);
+      bursts.forEach(b=>{ const q=Math.max(0,(now-b.t)/700); x.globalAlpha=1-q; for(let k=0;k<10;k++) sparkle(x,b.x+Math.cos(k*.63)*q*220,b.y+Math.sin(k*.63)*q*220,30*(1-q)+6,FOIL[1+k%3]); x.globalAlpha=1; }); }
+    requestAnimationFrame(frame); })(start);
+  $("back").textContent=""; $("back").append(el("h3",null,card.label),el("p",null,card.back),el("p",null,"Rarity: "+RARITY[card.rarity]));
+  [...$("bars").children].forEach((b,k)=>b.classList.toggle("on",k<=i));
+  say(isDemo?"Sample data, not your numbers. "+(card.hint||""):card.hint||"Swipe for more. Tap to flip.");
+  blip(330+i*40);
+  if(card.quiz&&!guessed) quiz(); else $("quiz").classList.remove("on");
+  if(card.key==="badges"||card.key==="persona") confetti();
+}
+function tap(e){
+  const c=$("stage"); if(e.target!==c||$("box").classList.contains("flipped")) return false;
+  const px=e.offsetX/c.clientWidth*1080, py=e.offsetY/c.clientHeight*1350;
+  if(!calm) bursts.push({x:px,y:py,t:performance.now()});
+  const h=(c._hots||[]).find(h=>px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h);
+  if(!h) return false;
+  sel=h.id; blip(520+(h.id%20)*25); if(calm) paint(c,cards[i],i,cards.length,isDemo,1,0,sel); return true;
+}
+function quiz(){
+  const q=$("quiz"); q.textContent=""; q.classList.add("on");
+  const picks=[A.best,...A.list.filter(m=>m!==A.best&&m.name!==A.best.name).slice(-7).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+  q.append(el("h2",null,"Guess first"),el("p",null,"Which was your loudest month?"));
+  picks.forEach(m=>{ const b=el("button",null,m.name); b.onclick=()=>{ guessed=true; const right=m===A.best; q.classList.remove("on"); show(i); say(right?"You called it.":`It was ${A.best.name}.`); if(right) confetti(); }; q.append(b); });
+}
+function openPlayer(d,demo){
+  isDemo=demo; A=analyse(d); cards=build(A); guessed=false; opener=document.activeElement;
+  wall(A,demo); $("badgeNote").textContent=demo?"These use sample data. Drop your file to see yours. Tap a badge to see what the next level needs.":"These are yours. Tap a badge to see what the next level needs.";
+  versus();
+  $("bars").textContent=""; cards.forEach(()=>$("bars").append(el("i")));
+  gallery(); $("text").value=template(); $("player").classList.add("open"); document.body.style.overflow="hidden"; show(0); $("next").focus();
+}
+function closePlayer(){ anim++; $("player").classList.remove("open"); document.body.style.overflow=""; opener?.focus(); }
+$("next").onclick=()=>show(i+1); $("prev").onclick=()=>show(i-1); $("close").onclick=closePlayer;
+$("flipBtn").onclick=()=>$("box").classList.toggle("flipped");
+addEventListener("keydown",e=>{ if(!$("player").classList.contains("open")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if(e.key==="Escape") closePlayer(); if(e.key==="ArrowRight") show(i+1); if(e.key==="ArrowLeft") show(i-1); });
+
+/* ---------- export ---------- */
+const hosted=claudeUse("downloads");
+async function give(data,filename){
+  try{
+    if(inClaude){ const d=await hosted; if(!d) throw 0; await d.save({filename,data}); }
+    else { const u=URL.createObjectURL(data), a=el("a"); a.href=u; a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+    say("Saved "+filename); return true;
+  }catch(e){ say(e?.code==="declined"?"Save cancelled.":"This view could not save the file. Take a screenshot instead."); return false; }
+}
+const png=c=>new Promise(r=>c.toBlob(r,"image/png"));
+function frameOf(k,h,t=1){
+  const c=el("canvas"); c.width=1080; c.height=1350; paint(c,cards[k],k,cards.length,isDemo,t);
+  if(h===1350) return c;
+  const o=el("canvas"); o.width=1080; o.height=h; const x=o.getContext("2d"); x.fillStyle=look(cards[k].key).a; x.fillRect(0,0,1080,h);
+  const s=Math.min(1,h/1350); x.drawImage(c,(1080-1080*s)/2,(h-1350*s)/2,1080*s,1350*s); return o;
+}
+$("save").onclick=async()=>give(await png(frameOf(i,+$("size").value)),`postyear-${cards[i].key}.png`);
+$("share").onclick=async()=>{ const b=await png(frameOf(i,+$("size").value)), f=new File([b],"postyear.png",{type:"image/png"});
+  if(!inClaude&&navigator.canShare?.({files:[f]})){ try{ await navigator.share({files:[f],text:$("text").value}); }catch(e){} }
+  else give(b,"postyear.png"); };
+/* a small PDF writer: one JPEG per page */
+async function makePdf(canvases){
+  const enc=new TextEncoder(), parts=[], at=[]; let len=0;
+  const put=p=>{ const b=typeof p==="string"?enc.encode(p):p; parts.push(b); len+=b.length; };
+  const obj=(n,body,stream)=>{ at[n]=len; put(`${n} 0 obj\n${body}\n`); if(stream){ put("stream\n"); put(stream); put("\nendstream\n"); } put("endobj\n"); };
+  put("%PDF-1.4\n");
+  const kids=canvases.map((_,k)=>`${3+k*3} 0 R`).join(" ");
+  obj(1,"<</Type/Catalog/Pages 2 0 R>>"); obj(2,`<</Type/Pages/Count ${canvases.length}/Kids[${kids}]>>`);
+  for(let k=0;k<canvases.length;k++){
+    const c=canvases[k], n=3+k*3, o=el("canvas"); o.width=c.width; o.height=c.height; const x=o.getContext("2d");
+    x.fillStyle="#140a45"; x.fillRect(0,0,o.width,o.height); x.drawImage(c,0,0);
+    const jpg=new Uint8Array(await (await new Promise(r=>o.toBlob(r,"image/jpeg",.92))).arrayBuffer());
+    const draw=enc.encode("q 1080 0 0 1350 0 0 cm /I Do Q");
+    obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 1080 1350]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
+    obj(n+1,`<</Length ${draw.length}>>`,draw);
+    obj(n+2,`<</Type/XObject/Subtype/Image/Width 1080/Height 1350/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>`,jpg);
+  }
+  const xref=len, size=3+canvases.length*3;
+  put(`xref\n0 ${size}\n0000000000 65535 f \n`); for(let n=1;n<size;n++) put(String(at[n]).padStart(10,"0")+" 00000 n \n");
+  put(`trailer\n<</Size ${size}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:"application/pdf"});
+}
+$("pdf").onclick=async()=>{ say("Building your carousel"); give(await makePdf(cards.map((_,k)=>frameOf(k,1350))),"postyear-carousel.pdf"); };
+$("video").onclick=async()=>{
+  const type=window.MediaRecorder&&["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+  const c=el("canvas"); c.width=1080; c.height=1350;
+  if(!type||!c.captureStream) return say("This browser cannot record video. Try Chrome on a computer.");
+  $("video").disabled=true; say(`Recording about ${cards.length*2} seconds. Keep this tab open.`);
+  paint(c,cards[0],0,cards.length,isDemo,0);
+  const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:6e6}), chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  const done=new Promise(r=>rec.onstop=r); rec.start(); const start=performance.now();
+  await new Promise(res=>(function step(now){ const s=Math.max(0,now-start)/2000, k=Math.floor(s); if(k>=cards.length) return res();
+    paint(c,cards[k],k,cards.length,isDemo,1-Math.pow(1-Math.min(1,(s-k)*2),3),now/1000); requestAnimationFrame(step); })(start));
+  rec.stop(); await done; $("video").disabled=false;
+  const mp4=type.includes("mp4");
+  if(await give(new Blob(chunks,{type:mp4?"video/mp4":"video/webm"}),"postyear."+(mp4?"mp4":"webm"))&&!mp4) say("Saved as WebM. Convert it to MP4 if LinkedIn will not accept it.");
+};
+
+/* ---------- gallery and save all ---------- */
+const current=()=>A&&$("player")?{a:A,list:cards,demo:isDemo}:{a:heroData,list:build(heroData),demo:true};
+const note=t=>{ $("galMsg").textContent=t; say(t); };
+function frames(){ const g=current(); return g.list.map((card,k)=>{ const c=el("canvas"); c.width=1080; c.height=1350; paint(c,card,k,g.list.length,g.demo); return c; }); }
+function gallery(){
+  const g=current(); $("gallery").textContent="";
+  $("galNote").textContent=(g.demo?"Sample data for now. ":"These are yours. ")+"Tap a card to open it, or save the whole set.";
+  frames().forEach((full,k)=>{
+    const fig=el("figure"), c=el("canvas"), b=el("button","ghost","Save"); c.width=432; c.height=540; c.getContext("2d").drawImage(full,0,0,432,540);
+    c.tabIndex=0; c.setAttribute("role","button"); c.setAttribute("aria-label","Open card: "+g.list[k].label);
+    c.onclick=()=>{ if(!A) openPlayer(sample(),true); else { $("player").classList.add("open"); document.body.style.overflow="hidden"; } guessed=true; show(k); };
+    c.onkeydown=e=>{ if(e.key==="Enter") c.onclick(); };
+    b.onclick=async()=>{ if(await give(await png(full),`postyear-${g.list[k].key}.png`)) note("Saved "+g.list[k].label); };
+    fig.append(c,b); $("gallery").append(fig);
+  });
+}
+/* ZIP without compression (PNGs are already compressed) */
+const CRC=Array.from({length:256},(_,n)=>{ for(let k=0;k<8;k++) n=n&1?0xedb88320^(n>>>1):n>>>1; return n>>>0; });
+const crc=b=>{ let c=~0; for(const v of b) c=CRC[(c^v)&255]^(c>>>8); return ~c>>>0; };
+function zip(files){
+  const enc=new TextEncoder(), parts=[], dir=[]; let at=0;
+  const head=n=>{ const b=new DataView(new ArrayBuffer(n)); return b; };
+  for(const [name,data] of files){
+    const nm=enc.encode(name), sum=crc(data), h=head(30);
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(12,0x21,true); h.setUint32(14,sum,true); h.setUint32(18,data.length,true); h.setUint32(22,data.length,true); h.setUint16(26,nm.length,true);
+    const d=head(46); d.setUint32(0,0x02014b50,true); d.setUint16(4,20,true); d.setUint16(6,20,true); d.setUint16(14,0x21,true); d.setUint32(16,sum,true); d.setUint32(20,data.length,true); d.setUint32(24,data.length,true); d.setUint16(28,nm.length,true); d.setUint32(42,at,true);
+    parts.push(h.buffer,nm,data); dir.push(d.buffer,nm); at+=30+nm.length+data.length;
+  }
+  const e=head(22); e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,files.reduce((n,f)=>n+46+enc.encode(f[0]).length,0),true); e.setUint32(16,at,true);
+  return new Blob([...parts,...dir,e.buffer],{type:"application/zip"});
+}
+async function saveAll(){
+  note("Packing your cards"); const g=current(), files=[];
+  for(const [k,c] of frames().entries()) files.push([`${String(k+1).padStart(2,"0")}-${g.list[k].key}.png`,new Uint8Array(await (await png(c)).arrayBuffer())]);
+  if(await give(zip(files),"postyear-cards.zip")) note(`Saved ${files.length} cards in one ZIP.`);
+}
+$("zip").onclick=$("zipAll").onclick=saveAll;
+$("poster").onclick=async()=>{ const f=frames(), o=el("canvas"), cols=3, w=520, h=650, g=24; o.width=cols*w+(cols+1)*g; o.height=Math.ceil(f.length/cols)*(h+g)+g; const x=o.getContext("2d"); x.fillStyle="#140a45"; x.fillRect(0,0,o.width,o.height);
+  f.forEach((c,k)=>x.drawImage(c,g+(k%cols)*(w+g),g+Math.floor(k/cols)*(h+g),w,h)); if(await give(await png(o),"postyear-poster.png")) note("Poster saved."); };
+$("csv").onclick=async()=>{ const g=current(), pad=n=>String(n).padStart(2,"0");
+  const rows=["date,impressions,engagements",...g.a.d.daily.map(r=>`${r.d.getFullYear()}-${pad(r.d.getMonth()+1)}-${pad(r.d.getDate())},${r.imp},${r.eng}`)];
+  if(await give(new Blob([rows.join("\n")],{type:"text/csv"}),g.demo?"postyear-sample.csv":"postyear-analytics.csv")) note("Analytics saved."); };
+
+/* ---------- captions: Claude when available, built-in writer otherwise ---------- */
+const sampler=claudeUse("sample");
+sampler.then(s=>$("who").textContent=s?"Written by Claude from your totals only":"Written by the built-in writer on your device");
+const facts=()=>`impressions ${exact(A.tot)}, engagement rate ${A.rate.toFixed(1)}%, longest engagement streak ${A.streak} days, best month ${A.best.name}, new followers ${exact(A.d.followers)}, poster type "${A.persona[0]}"`;
+function template(){
+  const tone=$("tone").value, open={Proud:"I'm proud of this year of posting.",Humble:"Grateful to everyone who stopped to read this year.",Funny:"I pressed Post all year. Here is the evidence.",Bold:"This was my year. Next one is bigger."}[tone];
+  return `${isDemo?"[Sample data] ":""}${open}\n\n${exact(A.tot)} impressions\n${A.rate.toFixed(1)}% engagement\nLoudest month: ${A.best.name}\n\nMy poster type: ${A.persona[0]}. What's yours?${SITE?`\nMake yours: https://${SITE}`:""}\n#YearInReview #PostYear`;
+}
+async function ask(prompt,fallback){
+  const s=await sampler; if(!s){ $("text").value=fallback(); return; }
+  $("write").disabled=$("coach").disabled=true; $("text").value="Writing";
+  try{ const r=await s(prompt,{modelTier:"default",cache:false}); $("text").value=(isDemo?"[Sample data] ":"")+r.text.trim()+(SITE?`\nMake yours: https://${SITE}`:""); }
+  catch(e){ $("text").value=fallback(); say("AI writing is unavailable right now, so the built-in writer was used."); }
+  $("write").disabled=$("coach").disabled=false;
+}
+$("write").onclick=()=>ask(`Write a LinkedIn post, under 90 words, plain text, ${$("tone").value.toLowerCase()} tone, first person, ending with a question to readers and two hashtags. Use only these facts and invent nothing: ${facts()}.`,template);
+$("coach").onclick=()=>ask(`Give three short, specific suggestions for next year's LinkedIn posting, plain text, under 100 words. Do not promise results. Facts: ${facts()}, strongest weekday ${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][A.bestWd]}.`,
+  ()=>{ const next=A.badges.filter(b=>b.next).sort((a,b)=>b.v/b.next-a.v/a.next)[0]; return `1. Try posting before your strongest weekday, ${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][A.bestWd]}.\n2. Look at what you shared in ${A.best.name} and try that format again.\n3. ${next?`Aim for your next badge level: ${next.name} at ${fmt(next.next)}${next.unit}.`:"Keep your rhythm. You hold every top level."}`; });
+$("tone").onchange=()=>$("text").value=template();
+$("post").onclick=async()=>{ const t=$("text").value; window.open("https://www.linkedin.com/feed/?shareActive=true","_blank","noopener");
+  try{ await navigator.clipboard.writeText(t); say("Caption copied. Paste it, then attach your card, PDF or video."); }catch(e){ $("text").select(); say("Copy the selected caption, then paste it on LinkedIn."); } };
+
+/* ---------- challenge ---------- */
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+function readCode(v){ try{ const s=v.trim().split("#c=").pop().replace(/-/g,"+").replace(/_/g,"/"); const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));
+  if(!["i","r","s","f"].every(k=>Number.isFinite(o[k]))) return null; return {n:String(o.n||"A friend").slice(0,28),i:o.i,r:o.r,s:o.s,f:o.f}; }catch(e){ return null; } }
+function versus(){
+  const v=$("versus"); if(!rival) return; v.style.display="block";
+  if(!A||isDemo){ v.textContent=`${rival.n} challenged you: ${fmt(rival.i)} impressions, ${rival.r}% engagement, ${rival.s}-day streak, ${fmt(rival.f)} new followers. Drop your file to answer.`; return; }
+  const rows=[["impressions",A.tot,rival.i],["engagement",+A.rate.toFixed(1),rival.r],["streak",A.streak,rival.s],["new followers",A.d.followers,rival.f]];
+  const won=rows.filter(r=>r[1]>r[2]).map(r=>r[0]);
+  v.textContent=`You against ${rival.n}: you lead on ${won.length} of 4${won.length?" ("+won.join(", ")+")":""}.`;
+}
+$("challenge").onclick=async()=>{
+  if(isDemo) return say("Drop your own file to create a challenge.");
+  const code=enc({n:me.name,i:A.tot,r:+A.rate.toFixed(1),s:A.streak,f:A.d.followers});
+  const link=!inClaude&&location.protocol.startsWith("http")?location.origin+location.pathname+"#c="+code:code;
+  try{ await navigator.clipboard.writeText(link); say("Challenge copied. It shares your name and four totals with whoever you send it to."); }
+  catch(e){ $("text").value=link; say("Copy the challenge from the caption box."); }
+};
+$("accept").onclick=()=>{ const r=readCode($("code").value); $("cmsg").textContent=r?"Challenge loaded. See the top of the page.":"That code could not be read. Paste the whole code."; if(r){ rival=r; versus(); scrollTo({top:0}); } };
+rival=readCode(location.hash.startsWith("#c=")?location.hash:"");
+
+/* ---------- inputs ---------- */
+async function load(file){
+  if(!file) return; $("msg").textContent="";
+  try{
+    if(!window.XLSX) throw new Error("The file reader did not load. Check your internet and refresh.");
+    openPlayer(parse(XLSX.read(await file.arrayBuffer(),{cellDates:true})),false);
+  }catch(e){ $("msg").textContent=e.message; }
+}
+$("pick").onclick=()=>$("file").click();
+$("file").onchange=e=>{ load(e.target.files[0]); e.target.value=""; };
+["dragover","dragenter"].forEach(t=>$("drop").addEventListener(t,e=>{ e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave","drop"].forEach(t=>$("drop").addEventListener(t,e=>{ e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop",e=>load(e.dataTransfer.files[0]));
+$("demo").onclick=()=>openPlayer(sample(),true);
+
+/* ---------- studio ---------- */
+const heroData=analyse(sample());
+const heroCard=build(heroData)[1];
+let heroAt=0;
+function hero(){ paint($("heroCard"),heroCard,1,12,true,1,calm?0:performance.now()/1000); }
+if(!calm) requestAnimationFrame(function move(now){ if(now-heroAt>60&&scrollY<900&&!$("player").classList.contains("open")){ heroAt=now; hero(); } requestAnimationFrame(move); });
+function restyle(){
+  remember(); hero();
+  [...$("skins").children].forEach((b,k)=>b.setAttribute("aria-pressed",k-1===me.skin));
+  if(A){ cards=build(A); wall(A,isDemo); } else wall(heroData,true);
+  gallery();
+}
+[{n:"Mix: a different colour on each card"},...SKINS].forEach((s,j)=>{ const k=j-1, b=el("button"); b.style.background=k<0?"conic-gradient(#ff5aac,#ffc53d,#c8ff3d,#38f3ff,#7a2bff,#ff5aac)":`linear-gradient(135deg,${s.a} 50%,${s.b} 50%)`; b.setAttribute("aria-label",s.n); b.title=s.n; b.onclick=()=>{ me.skin=k; restyle(); }; $("skins").append(b); });
+for(const k of ["name","role","pattern"]){ $(k).value=me[k]; $(k).addEventListener("input",e=>{ me[k]=e.target.value; restyle(); }); }
+$("hide").onchange=e=>{ me.hide=e.target.checked; restyle(); };
+$("photo").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const u=URL.createObjectURL(f), m=new Image(); m.onload=()=>{ me.img=m; restyle(); }; m.onerror=()=>$("msg").textContent="That photo could not be read. Try a JPG or PNG."; m.src=u; };
+interactive($("heroBox")); interactive($("box"),d=>show(i+d),tap);
+restyle(); versus();
+document.fonts?.load('900 40px Unbounded').then(()=>document.fonts.load('700 40px Figtree')).then(restyle).catch(()=>{});
+if(!inClaude&&"serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+<script>
+(()=>{const $=q=>document.querySelectorAll(q),say=document.getElementById('say'),st=document.getElementById('story'),
+m=document.getElementById('mirror'),src=document.getElementById('heroCard'),mx=m.getContext('2d');
+say.innerHTML=say.textContent.split(' ').map(w=>'<span>'+w+'</span>').join(' ');
+const words=$('#say span'),steps=$('.step'),vis=$('.vis');let cur=0;
+function on(){const h=innerHeight,max=document.documentElement.scrollHeight-h;
+document.getElementById('bar').style.transform=`scaleX(${max?scrollY/max:0})`;
+const r=say.getBoundingClientRect(),n=(h*.85-r.top)/(r.height*.9)*words.length;
+words.forEach((w,i)=>w.classList.toggle('on',i<n));
+const b=st.getBoundingClientRect();cur=Math.max(0,Math.min(3,Math.floor(-b.top/(b.height-h)*4)));
+steps.forEach((e,i)=>e.classList.toggle('on',i===cur));vis.forEach((e,i)=>e.classList.toggle('on',i===cur))}
+steps.forEach((e,i)=>e.onclick=()=>scrollTo({top:st.offsetTop+(st.offsetHeight-innerHeight)*(i+.5)/4}));
+addEventListener('scroll',on,{passive:true});addEventListener('resize',on);on();
+(function draw(){const b=st.getBoundingClientRect();if(cur===2&&b.top<innerHeight&&b.bottom>0){mx.clearRect(0,0,540,675);mx.drawImage(src,0,0,540,675)}requestAnimationFrame(draw)})();
+})();
+</script>
+<script>
+(()=>{const q=s=>[...document.querySelectorAll(s)];
+const tabs=q('#faq [role=tab]'),panes=q('#faq .pane');
+tabs.forEach((t,i)=>t.onclick=()=>{tabs.forEach((x,j)=>x.setAttribute('aria-selected',i===j));panes.forEach((p,j)=>p.hidden=i!==j)});
+q('[data-demo]')[0].onclick=()=>document.getElementById('demo').click();
+const pick=(list,b)=>list.forEach(x=>x.classList.toggle('ghost',x!==b));
+const sets=[['Impressions','Engagement rate','Streak','Best month','New followers','Poster type','Tone (for posts)','Best weekday (for tips)'],['Your .xlsx file','Your photo','Your name','Your headline']];
+const ai=q('[data-ai]'),chips=document.getElementById('chips');
+const show=i=>{chips.className='chips'+(i?'':' sent');chips.innerHTML=sets[i].map(x=>'<span>'+x+'</span>').join('')};
+ai.forEach((b,i)=>b.onclick=()=>{pick(ai,b);show(i)});show(0);
+const f=q('[data-f]'),F=[['pdf','Several pages','Add it to a LinkedIn post as a document.'],['','▶ Video','Add it to a post as a video.'],['','One card','Add it to a post as a photo.']];
+f.forEach((b,i)=>b.onclick=()=>{pick(f,b);const m=document.getElementById('mock');m.className='mock '+F[i][0];m.textContent=F[i][1];document.getElementById('how').textContent=F[i][2]});
+const trio=document.getElementById('trio'),g=document.getElementById('gallery');
+const mini=[-5,0,5].map((r,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');c.width=540;c.height=675;b.style.setProperty('--r',r+'deg');b.setAttribute('aria-label','Open card '+(i+3));b.append(c);b.onclick=()=>g.querySelectorAll('canvas')[i+2]?.click();trio.append(b);return c});
+(function draw(){const r=trio.getBoundingClientRect();if(!document.hidden&&r.bottom>0&&r.top<innerHeight&&!document.querySelector('#player.open')){const s=g.querySelectorAll('canvas');mini.forEach((c,i)=>{if(s[i+2])c.getContext('2d').drawImage(s[i+2],0,0,540,675)})}setTimeout(draw,200)})();
+})();
+</script>
+<script>
+(()=>{const w=document.getElementById('wall'),f=document.createElement('div');f.id='bf';w.before(f);let mode=0;
+const names=['All','Unlocked','Locked'];
+function apply(){const all=[...w.children],locked=all.map(b=>/, locked\./.test(b.getAttribute('aria-label')));
+const n=[all.length,locked.filter(x=>!x).length,locked.filter(x=>x).length];
+all.forEach((b,i)=>b.hidden=mode===1?locked[i]:mode===2?!locked[i]:false);
+[...f.children].forEach((b,i)=>{b.textContent=names[i]+' ('+n[i]+')';b.setAttribute('aria-pressed',i===mode)})}
+names.forEach((x,i)=>{const b=document.createElement('button');b.onclick=()=>{mode=i;apply()};f.append(b)});
+new MutationObserver(apply).observe(w,{childList:true});apply()})();
+</script>
+<style>.off,.off *{animation-play-state:paused!important}#end>div{will-change:transform}</style>
+<script>(()=>{const o=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)));document.querySelectorAll('#end,#faq,#story').forEach(x=>o.observe(x))})();</script>
+</body>
+</html>
