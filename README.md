@@ -3,6 +3,10 @@
 
 <img width="1875" height="843" alt="Screenshot 2026-12-22 132516" src="https://github.com/user-attachments/assets/9bc5caa5-62f1-4e06-b302-6cf06a0e071c" />
 
+<img width="1908" height="877" alt="Screenshot 2026-12-22 140440" src="https://github.com/user-attachments/assets/66a9cea1-88ee-4937-aef7-5e1b7db12ad2" />
+
+<img width="1906" height="860" alt="Screenshot 2026-12-22 140459" src="https://github.com/user-attachments/assets/b0de694b-c5c8-402f-9a89-ae72d5ffeda3" />
+
 
 LinkedIn analytics export to collectible cards. Static files, no build step, no server.
 
