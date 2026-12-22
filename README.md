@@ -15,10 +15,6 @@
 
 
 
-<img width="1080" height="887" alt="02-reach" src="https://github.com/user-attachments/assets/7465c46b-017d-4af2-85a2-7eb51feb37dc" />
-<img width="1080" height="887" alt="01-cover" src="https://github.com/user-attachments/assets/2f3eacdd-fe9e-4eb0-ac4e-d331beb26238" />
-
-<img width="1080" height="887" alt="12-summary" src="https://github.com/user-attachments/assets/fb939f8c-bb15-4a6d-9b61-e20417e83389" />
 
 
 
