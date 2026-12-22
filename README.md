@@ -24,7 +24,7 @@ Web Audio, a small built-in PDF writer, service worker + manifest (installable).
 AI captions use Claude only when the page is opened as a Claude artifact; elsewhere a built-in template writer runs.
 
 
-# PostYear — Your LinkedIn Year, Wrapped
+# PostYear Your LinkedIn Year, Wrapped
 
 **Turn your LinkedIn activity into a year worth remembering.**
 
